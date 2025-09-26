@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Volumen de Reservorios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #C2DFEA;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #545386;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .form-section h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+            border-bottom: 3px solid #545386;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #34495e;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #545386;
+            box-shadow: 0 0 10px rgba(84, 83, 134, 0.2);
+        }
+
+        .coefficients {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .coefficients input {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .results-section {
+            background: #545386;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .results-section h2 {
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .result-label {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            background: #F4C7CE;
+            color: #383A35;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 199, 206, 0.4);
+            background: #F0B3BA;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .equation-preview {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            color: #2c3e50;
+            border-left: 4px solid #545386;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 4px solid #ffc107;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 Calculadora de Volumen de Reservorios</h1>
+            <p>Sistema de cálculo basado en ecuaciones polinómicas calibradas</p>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2>📋 Datos del Reservorio</h2>
+
+                <div class="form-group">
+                    <label for="nombre">Nombre/Descripción:</label>
+                    <input type="text" id="nombre" placeholder="Ej: Reservorio Principal A-01">
+                </div>
+
+                <div class="form-group">
+                    <label for="altura_sensor">Altura del Sensor (m):</label>
+                    <input type="number" id="altura_sensor" step="0.1" placeholder="Ej: 12.5">
+                </div>
+
+                <div class="form-group">
+                    <label for="capacidad_max">Capacidad Máxima (m³):</label>
+                    <input type="number" id="capacidad_max" step="0.1" placeholder="Ej: 5000">
+                </div>
+
+                <div class="form-group">
+                    <label for="lectura_sensor">Lectura Actual del Sensor (m):</label>
+                    <input type="number" id="lectura_sensor" step="0.01" placeholder="Ej: 8.75">
+                </div>
+
+                <div class="form-group">
+                    <label for="temperatura">Temperatura (°C):</label>
+                    <input type="number" id="temperatura" step="0.1" placeholder="Ej: 25.3">
+                </div>
+
+                <h2 style="margin-top: 30px;">⚙️ Configuración de Ecuación</h2>
+
+                <div class="form-group">
+                    <label for="tipo_funcion">Tipo de Función:</label>
+                    <select id="tipo_funcion" onchange="updateCoefficients()">
+                        <option value="">Seleccionar tipo</option>
+                        <option value="1">Tipo 1 - Lineal (A·h + B)</option>
+                        <option value="2">Tipo 2 - Cuadrática (A·h² + B·h + C)</option>
+                        <option value="3">Tipo 3 - Cúbica (A·h³ + B·h² + C·h + D)</option>
+                        <option value="4">Tipo 4 - Quíntica (A·h⁵ + B·h⁴ + C·h³ + D·h² + E·h)</option>
+                    </select>
+                </div>
+
+                <div id="coefficients-container" class="coefficients" style="display: none;">
+                    <!-- Los coeficientes se generan dinámicamente -->
+                </div>
+
+                <div id="equation-preview" class="equation-preview" style="display: none;">
+                    <!-- Preview de la ecuación -->
+                </div>
+
+                <button class="btn" onclick="calcular()">🔢 Calcular Volumen</button>
+            </div>
+
+            <div class="results-section">
+                <h2>📊 Resultados del Cálculo</h2>
+
+                <div class="result-card">
+                    <div class="result-value" id="nivel_agua">--</div>
+                    <div class="result-label">Nivel de Agua (m)</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-value" id="volumen">--</div>
+                    <div class="result-label">Volumen Actual (m³)</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-value" id="porcentaje">--%</div>
+                    <div class="result-label">Porcentaje de Llenado</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-value" id="temp_display">--°C</div>
+                    <div class="result-label">Temperatura</div>
+                </div>
+
+                <div id="warning-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateCoefficients() {
+            const tipo = parseInt(document.getElementById('tipo_funcion').value);
+            const container = document.getElementById('coefficients-container');
+            const preview = document.getElementById('equation-preview');
+
+            if (!tipo) {
+                container.style.display = 'none';
+                preview.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'grid';
+            preview.style.display = 'block';
+
+            const coefficients = {
+                1: ['A', 'B'],
+                2: ['A', 'B', 'C'],
+                3: ['A', 'B', 'C', 'D'],
+                4: ['A', 'B', 'C', 'D', 'E']
+            };
+
+            const equations = {
+                1: 'V = A × h + B',
+                2: 'V = A × h² + B × h + C',
+                3: 'V = A × h³ + B × h² + C × h + D',
+                4: 'V = A × h⁵ + B × h⁴ + C × h³ + D × h² + E × h'
+            };
+
+            container.innerHTML = coefficients[tipo].map(coef =>
+                `<div class="form-group">
+                    <label>${coef}:</label>
+                    <input type="number" id="coef_${coef}" step="0.0001" placeholder="0.0000">
+                </div>`
+            ).join('');
+
+            preview.innerHTML = `<strong>Ecuación:</strong> ${equations[tipo]}<br>
+                               <small>donde h = altura_agua = altura_sensor - lectura_sensor</small>`;
+        }
+
+        function calcular() {
+            // Limpiar advertencias previas
+            document.getElementById('warning-container').innerHTML = '';
+
+            // Obtener valores
+            const altura_sensor = parseFloat(document.getElementById('altura_sensor').value);
+            const lectura_sensor = parseFloat(document.getElementById('lectura_sensor').value);
+            const capacidad_max = parseFloat(document.getElementById('capacidad_max').value);
+            const tipo_funcion = parseInt(document.getElementById('tipo_funcion').value);
+            const temperatura = parseFloat(document.getElementById('temperatura').value) || 0;
+
+            if (!altura_sensor || !lectura_sensor || !capacidad_max || !tipo_funcion) {
+                alert('Por favor complete todos los campos obligatorios');
+                return;
+            }
+
+            // Calcular nivel de agua
+            const nivel_agua = altura_sensor - lectura_sensor;
+
+            if (nivel_agua < 0) {
+                document.getElementById('warning-container').innerHTML =
+                    '<div class="warning">⚠️ Advertencia: El nivel de agua calculado es negativo</div>';
+            }
+
+            // Obtener coeficientes
+            const coeficientes = ['A', 'B', 'C', 'D', 'E'].map(c => {
+                const el = document.getElementById(`coef_${c}`);
+                return el ? parseFloat(el.value) || 0 : 0;
+            });
+
+            let volumen = 0;
+
+            // Calcular según tipo de función
+            switch (tipo_funcion) {
+                case 1:
+                    volumen = coeficientes[0] * nivel_agua + coeficientes[1];
+                    break;
+                case 2:
+                    volumen = coeficientes[0] * Math.pow(nivel_agua, 2) +
+                        coeficientes[1] * nivel_agua + coeficientes[2];
+                    break;
+                case 3:
+                    volumen = coeficientes[0] * Math.pow(nivel_agua, 3) +
+                        coeficientes[1] * Math.pow(nivel_agua, 2) +
+                        coeficientes[2] * nivel_agua + coeficientes[3];
+                    break;
+                case 4:
+                    volumen = coeficientes[0] * Math.pow(nivel_agua, 5) +
+                        coeficientes[1] * Math.pow(nivel_agua, 4) +
+                        coeficientes[2] * Math.pow(nivel_agua, 3) +
+                        coeficientes[3] * Math.pow(nivel_agua, 2) +
+                        coeficientes[4] * nivel_agua;
+                    break;
+            }
+
+            // Asegurar que el volumen no sea negativo
+            volumen = Math.max(0, volumen);
+
+            // CORREGIR: Calcular porcentaje correctamente
+            const porcentaje = (volumen / capacidad_max) * 100;
+
+            // Mostrar resultados con formato correcto
+            document.getElementById('nivel_agua').textContent = nivel_agua.toFixed(1);
+            document.getElementById('volumen').textContent = Math.round(volumen);
+            document.getElementById('porcentaje').textContent = porcentaje.toFixed(2) + '%';
+            document.getElementById('temp_display').textContent = temperatura.toFixed(1) + '°C';
+
+            // CORREGIR: Validación solo si el volumen calculado excede la capacidad
+            if (volumen > capacidad_max) {
+                document.getElementById('warning-container').innerHTML +=
+                    '<div class="warning">⚠️ Advertencia: El volumen excede la capacidad máxima</div>';
+            }
+
+            // DEBUG: Mostrar valores en consola para verificar
+            console.log('Volumen calculado:', volumen);
+            console.log('Capacidad máxima:', capacidad_max);
+            console.log('Porcentaje:', porcentaje);
+            console.log('¿Excede capacidad?', volumen > capacidad_max);
+        }
+    </script>
+</body>
+
+</html>
